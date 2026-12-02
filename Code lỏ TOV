@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#123b5d">
+<title>KIỂM TỒN QR</title>
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;font-family:Arial,Helvetica,sans-serif;background:#eef2f6;color:#172033}
+body{padding:14px}
+.app{width:100%;max-width:680px;margin:0 auto}
+.header{text-align:center;margin:8px 0 16px}
+.header h1{font-size:25px;font-weight:800;margin:0}
+.header p{margin:7px 0 0;color:#64748b;font-size:14px}
+.card{background:#fff;border-radius:17px;padding:16px;margin-bottom:13px;box-shadow:0 3px 14px rgba(15,23,42,.07)}
+.card-title{font-size:16px;font-weight:800;margin:0 0 13px}
+#reader{width:100%;min-height:220px;overflow:hidden;border-radius:13px;background:#0f172a}
+#reader video{object-fit:cover}
+.camera-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:11px}
+button{border:0;border-radius:11px;padding:13px 14px;min-height:46px;font-size:14px;font-weight:800;cursor:pointer}
+button:disabled{opacity:.48;cursor:not-allowed}
+.primary{background:#1769aa;color:#fff}
+.flash{background:#f2b544;color:#1f2937}
+.secondary{background:#e6edf3;color:#1e293b}
+.success{background:#18834b;color:#fff}
+.status{padding:12px 13px;border-radius:11px;margin-bottom:13px;background:#e7edf3;color:#344256;font-size:14px;font-weight:700;text-align:center;line-height:1.45}
+.status.success-state{background:#dcfce7;color:#166534}
+.status.error-state{background:#fee2e2;color:#991b1b}
+.status.info-state{background:#dbeafe;color:#1e40af}
+.lock-message{margin-top:10px;text-align:center;font-size:13px;font-weight:700;color:#475569}
+.field{margin-bottom:12px}
+.field:last-child{margin-bottom:0}
+label{display:block;margin:0 0 6px;color:#475569;font-size:13px;font-weight:800}
+input,textarea{display:block;width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;color:#172033;font-size:16px;outline:none}
+input:focus,textarea:focus{border-color:#2673b8;box-shadow:0 0 0 3px rgba(38,115,184,.12)}
+input[readonly]{background:#f1f5f9;color:#334155}
+textarea{min-height:76px;resize:vertical}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.full{grid-column:1/-1}
+.required{color:#dc2626}
+.form-actions{display:grid;grid-template-columns:1fr 1.3fr;gap:10px;margin-top:16px}
+@media(max-width:520px){body{padding:9px}.card{padding:13px;border-radius:14px}.header h1{font-size:22px}.grid{grid-template-columns:1fr}.full{grid-column:auto}.form-actions{grid-template-columns:1fr 1fr}#reader{min-height:200px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="header">
+    <h1>KIỂM TỒN QR</h1>
+    <p>Quét mã lệnh và ghi nhận số lượng nhập kho</p>
+  </header>
+
+  <div id="status" class="status">Sẵn sàng. Nhấn BẮT ĐẦU QUÉT để đọc mã QR.</div>
+
+  <section class="card">
+    <h2 class="card-title">Quét mã QR</h2>
+    <div id="reader"></div>
+    <div class="camera-actions">
+      <button id="scanButton" class="primary" type="button">📷 BẮT ĐẦU QUÉT</button>
+      <button id="flashButton" class="flash" type="button" disabled>🔦 FLASH</button>
+    </div>
+    <div id="lockMessage" class="lock-message" hidden>Đã đọc QR thành công. Camera đã tạm dừng.</div>
+  </section>
+
+  <section class="card">
+    <h2 class="card-title">Thông tin từ mã QR</h2>
+    <div class="grid">
+      <div class="field">
+        <label for="khachHang">Khách hàng</label>
+        <input id="khachHang" type="text" readonly>
+      </div>
+      <div class="field">
+        <label for="donHang">Đơn hàng</label>
+        <input id="donHang" type="text" readonly>
+      </div>
+      <div class="field">
+        <label for="maLenh">Mã lệnh</label>
+        <input id="maLenh" type="text" readonly>
+      </div>
+      <div class="field">
+        <label for="quyCach">Quy cách đơn hàng</label>
+        <input id="quyCach" type="text" readonly>
+      </div>
+      <div class="field full">
+        <label for="soLuongYeuCau">Số lượng yêu cầu</label>
+        <input id="soLuongYeuCau" type="text" readonly>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2 class="card-title">Thông tin nhập kho</h2>
+    <div class="field">
+      <label for="soLuongNhap">Số lượng nhập <span class="required">*</span></label>
+      <input id="soLuongNhap" type="text" inputmode="decimal" autocomplete="off" placeholder="Nhập số lượng nhập">
+    </div>
+    <div class="field">
+      <label for="viTriNhap">Vị trí nhập</label>
+      <input id="viTriNhap" type="text" autocomplete="off" placeholder="Ví dụ: A01-01">
+    </div>
+    <div class="field">
+      <label for="ghiChu">Ghi chú</label>
+      <textarea id="ghiChu" autocomplete="off" placeholder="Nhập ghi chú nếu có"></textarea>
+    </div>
+    <div class="form-actions">
+      <button id="rescanButton" class="secondary" type="button">↻ QUÉT LẠI</button>
+      <button id="saveButton" class="success" type="button" disabled>✓ GHI DỮ LIỆU</button>
+    </div>
+  </section>
+</div>
+
+<script>
+const API_URL = 'https://script.google.com/macros/s/AKfycbzEU1C5GFv8GpYCdOOktnMTP7hnhNPlazfUAca1xSsaYRYPQdTT_tOzJIHkEJqC3WnM/exec';
+const API_TOKEN = 'QR_KIEM_TON_2026';
+const REQUEST_TIMEOUT_MS = 20000;
+
+let scanner = null;
+let scannerRunning = false;
+let scannerStarting = false;
+let scanLocked = false;
+let flashOn = false;
+let saving = false;
+let currentRequestId = '';
+let qrData = null;
+
+const fields = {
+  khachHang: document.getElementById('khachHang'),
+  donHang: document.getElementById('donHang'),
+  maLenh: document.getElementById('maLenh'),
+  quyCach: document.getElementById('quyCach'),
+  soLuongYeuCau: document.getElementById('soLuongYeuCau'),
+  soLuongNhap: document.getElementById('soLuongNhap'),
+  viTriNhap: document.getElementById('viTriNhap'),
+  ghiChu: document.getElementById('ghiChu')
+};
+
+const statusElement = document.getElementById('status');
+const scanButton = document.getElementById('scanButton');
+const flashButton = document.getElementById('flashButton');
+const rescanButton = document.getElementById('rescanButton');
+const saveButton = document.getElementById('saveButton');
+const lockMessage = document.getElementById('lockMessage');
+
+function setStatus(message, type) {
+  statusElement.textContent = message;
+  statusElement.className = 'status' + (type ? ' ' + type + '-state' : '');
+}
+
+function createRequestId() {
+  if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+    return window.crypto.randomUUID();
+  }
+  return Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 14);
+}
+
+function parseNumber(value) {
+  const normalized = String(value || '').trim().replace(/\s+/g, '').replace(',', '.');
+  if (!/^\d+(?:\.\d+)?$/.test(normalized)) return null;
+  const number = Number(normalized);
+  return Number.isFinite(number) && number > 0 ? number : null;
+}
+
+function parseQrText(text) {
+  const parts = String(text || '').split('|').map(value => value.trim());
+  const names = ['Khách hàng', 'Đơn hàng', 'Mã lệnh', 'Quy cách đơn hàng', 'Số lượng yêu cầu'];
+
+  if (parts.length !== 5) {
+    throw new Error('QR phải có đúng 5 trường: Khách hàng | Đơn hàng | Mã lệnh | Quy cách đơn hàng | Số lượng yêu cầu.');
+  }
+
+  parts.forEach((value, index) => {
+    if (!value) throw new Error('QR thiếu trường ' + names[index] + '.');
+  });
+
+  if (parseNumber(parts[4]) === null) {
+    throw new Error('Số lượng yêu cầu trong QR không hợp lệ.');
+  }
+
+  return {
+    khachHang: parts[0],
+    donHang: parts[1],
+    maLenh: parts[2],
+    quyCach: parts[3],
+    soLuongYeuCau: parts[4]
+  };
+}
+
+function fillQrFields(data) {
+  fields.khachHang.value = data.khachHang;
+  fields.donHang.value = data.donHang;
+  fields.maLenh.value = data.maLenh;
+  fields.quyCach.value = data.quyCach;
+  fields.soLuongYeuCau.value = data.soLuongYeuCau;
+}
+
+function clearFormFields() {
+  Object.values(fields).forEach(field => {
+    field.value = '';
+  });
+  qrData = null;
+  currentRequestId = '';
+  scanLocked = false;
+  lockMessage.hidden = true;
+  saveButton.disabled = true;
+  saveButton.textContent = '✓ GHI DỮ LIỆU';
+}
+
+async function getRearCameraConfig() {
+  try {
+    const cameras = await Html5Qrcode.getCameras();
+    if (cameras && cameras.length) {
+      const rearCamera = cameras.find(camera => {
+        const label = String(camera.label || '').toLowerCase();
+        return label.includes('back') || label.includes('rear') || label.includes('environment') || label.includes('sau');
+      });
+      return { deviceId: { exact: (rearCamera || cameras[cameras.length - 1]).id } };
+    }
+  } catch (error) {
+  }
+  return { facingMode: 'environment' };
+}
+
+async function startScanner() {
+  if (scannerRunning || scannerStarting || saving || scanLocked) return;
+  if (typeof Html5Qrcode === 'undefined') {
+    setStatus('Không tải được bộ quét QR. Hãy tải lại trang.', 'error');
+    return;
+  }
+
+  scannerStarting = true;
+  scanButton.disabled = true;
+  scanButton.textContent = 'ĐANG MỞ CAMERA...';
+  setStatus('Đang mở camera sau...', 'info');
+
+  try {
+    if (scanner) {
+      try {
+        await scanner.clear();
+      } catch (error) {
+      }
+    }
+
+    scanner = new Html5Qrcode('reader', { verbose: false });
+    const cameraConfig = await getRearCameraConfig();
+    await scanner.start(
+      cameraConfig,
+      {
+        fps: 10,
+        qrbox: function(viewfinderWidth, viewfinderHeight) {
+          const size = Math.floor(Math.min(viewfinderWidth, viewfinderHeight) * 0.72);
+          return { width: size, height: size };
+        },
+        aspectRatio: 1
+      },
+      onScanSuccess,
+      onScanFailure
+    );
+
+    scannerRunning = true;
+    scannerStarting = false;
+    scanButton.disabled = true;
+    scanButton.textContent = '📷 ĐANG QUÉT';
+    setStatus('Đưa mã QR vào khung camera.', 'info');
+    await updateFlashAvailability();
+  } catch (error) {
+    scannerRunning = false;
+    scannerStarting = false;
+    scanButton.disabled = false;
+    scanButton.textContent = '📷 BẮT ĐẦU QUÉT';
+    flashButton.disabled = true;
+    setStatus('Không thể mở camera. Hãy kiểm tra quyền camera của trình duyệt.', 'error');
+    if (scanner) {
+      try {
+        await scanner.clear();
+      } catch (clearError) {
+      }
+      scanner = null;
+    }
+  }
+}
+
+async function stopScanner() {
+  if (scanner) {
+    if (scannerRunning) {
+      try {
+        await scanner.stop();
+      } catch (error) {
+      }
+    }
+    try {
+      await scanner.clear();
+    } catch (error) {
+    }
+  }
+  scanner = null;
+  scannerRunning = false;
+  flashOn = false;
+  flashButton.disabled = true;
+  flashButton.textContent = '🔦 FLASH';
+}
+
+async function updateFlashAvailability() {
+  try {
+    const capabilities = scanner && scanner.getRunningTrackCapabilities
+      ? scanner.getRunningTrackCapabilities()
+      : null;
+    const supported = Boolean(capabilities && capabilities.torch);
+    flashButton.disabled = !supported;
+    flashButton.textContent = supported ? '🔦 BẬT FLASH' : '🔦 FLASH KHÔNG HỖ TRỢ';
+  } catch (error) {
+    flashButton.disabled = true;
+    flashButton.textContent = '🔦 FLASH KHÔNG HỖ TRỢ';
+  }
+}
+
+async function toggleFlash() {
+  if (!scanner || !scannerRunning || flashButton.disabled) return;
+  try {
+    await scanner.applyVideoConstraints({ advanced: [{ torch: !flashOn }] });
+    flashOn = !flashOn;
+    flashButton.textContent = flashOn ? '🔦 TẮT FLASH' : '🔦 BẬT FLASH';
+  } catch (error) {
+    setStatus('Thiết bị hoặc trình duyệt không hỗ trợ điều khiển đèn flash.', 'error');
+  }
+}
+
+async function onScanSuccess(decodedText) {
+  if (scanLocked || saving) return;
+
+  let data;
+  try {
+    data = parseQrText(decodedText);
+  } catch (error) {
+    setStatus(error.message, 'error');
+    return;
+  }
+
+  scanLocked = true;
+  qrData = data;
+  currentRequestId = createRequestId();
+  await stopScanner();
+  fillQrFields(data);
+  lockMessage.hidden = false;
+  scanButton.disabled = false;
+  scanButton.textContent = '📷 QUÉT MÃ MỚI';
+  saveButton.disabled = false;
+  setStatus('Quét thành công. Nhập số lượng nhập rồi ghi dữ liệu.', 'success');
+  fields.soLuongNhap.focus();
+}
+
+function onScanFailure() {
+}
+
+function jsonpRequest(params) {
+  return new Promise((resolve, reject) => {
+    if (!API_URL || API_URL.indexOf('/exec') === -1 || API_URL.indexOf('PASTE_') !== -1) {
+      reject(new Error('Chưa cấu hình URL Web App trong index.html.'));
+      return;
+    }
+
+    const callbackName = 'qrKiemTon_' + Date.now() + '_' + Math.floor(Math.random() * 1000000);
+    const script = document.createElement('script');
+    let finished = false;
+
+    const cleanup = () => {
+      clearTimeout(timer);
+      try {
+        delete window[callbackName];
+      } catch (error) {
+        window[callbackName] = undefined;
+      }
+      if (script.parentNode) script.parentNode.removeChild(script);
+    };
+
+    const timer = setTimeout(() => {
+      if (finished) return;
+      finished = true;
+      cleanup();
+      reject(new Error('Hệ thống không phản hồi. Dữ liệu vẫn được giữ lại để anh có thể gửi lại.'));
+    }, REQUEST_TIMEOUT_MS);
+
+    window[callbackName] = result => {
+      if (finished) return;
+      finished = true;
+      cleanup();
+      resolve(result);
+    };
+
+    script.onerror = () => {
+      if (finished) return;
+      finished = true;
+      cleanup();
+      reject(new Error('Không thể kết nối với Apps Script.'));
+    };
+
+    params.set('callback', callbackName);
+    script.async = true;
+    script.src = API_URL + '?' + params.toString();
+    document.body.appendChild(script);
+  });
+}
+
+async function saveData() {
+  if (saving) return;
+  if (!scanLocked || !qrData || !currentRequestId) {
+    setStatus('Vui lòng quét QR trước khi ghi dữ liệu.', 'error');
+    return;
+  }
+
+  const soLuongNhap = fields.soLuongNhap.value.trim();
+  const viTriNhap = fields.viTriNhap.value.trim();
+  const ghiChu = fields.ghiChu.value.trim();
+
+  if (parseNumber(soLuongNhap) === null) {
+    setStatus('Vui lòng nhập Số lượng nhập lớn hơn 0.', 'error');
+    fields.soLuongNhap.focus();
+    return;
+  }
+
+  saving = true;
+  saveButton.disabled = true;
+  rescanButton.disabled = true;
+  saveButton.textContent = 'ĐANG GHI...';
+  setStatus('Đang gửi dữ liệu lên Google Sheets...', 'info');
+
+  const params = new URLSearchParams({
+    token: API_TOKEN,
+    action: 'save',
+    source: 'QR',
+    requestId: currentRequestId,
+    khachHang: qrData.khachHang,
+    donHang: qrData.donHang,
+    maLenh: qrData.maLenh,
+    quyCach: qrData.quyCach,
+    soLuongYeuCau: qrData.soLuongYeuCau,
+    soLuongNhap,
+    viTriNhap,
+    ghiChu
+  });
+
+  try {
+    const result = await jsonpRequest(params);
+    if (!result || result.success !== true) {
+      throw new Error(result && result.message ? result.message : 'Không thể ghi dữ liệu.');
+    }
+
+    saving = false;
+    rescanButton.disabled = false;
+    setStatus(result.message || 'Đã ghi dữ liệu thành công.', 'success');
+    clearFormFields();
+    scanButton.disabled = false;
+    scanButton.textContent = '📷 BẮT ĐẦU QUÉT';
+    setTimeout(() => startScanner(), 700);
+  } catch (error) {
+    saving = false;
+    saveButton.disabled = false;
+    rescanButton.disabled = false;
+    saveButton.textContent = '✓ GHI DỮ LIỆU';
+    setStatus(error.message || 'Có lỗi khi gửi dữ liệu.', 'error');
+  }
+}
+
+async function rescan() {
+  if (saving) return;
+  await stopScanner();
+  clearFormFields();
+  scanButton.disabled = false;
+  scanButton.textContent = '📷 BẮT ĐẦU QUÉT';
+  setStatus('Đã làm mới biểu mẫu. Sẵn sàng quét QR.', 'info');
+  await startScanner();
+}
+
+scanButton.addEventListener('click', () => {
+  if (scanLocked) {
+    rescan();
+  } else {
+    startScanner();
+  }
+});
+flashButton.addEventListener('click', toggleFlash);
+rescanButton.addEventListener('click', rescan);
+saveButton.addEventListener('click', saveData);
+
+window.addEventListener('beforeunload', () => {
+  if (scanner && scannerRunning) {
+    try {
+      scanner.stop();
+    } catch (error) {
+    }
+  }
+});
+</script>
+</body>
+</html>
