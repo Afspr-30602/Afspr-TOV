@@ -1,611 +1,105 @@
 <!DOCTYPE html>
 <html lang="vi">
-
 <head>
 <meta charset="UTF-8">
-
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-
 <meta name="theme-color" content="#102b46">
-
 <meta name="application-name" content="Dữ Liệu Thanh V">
-
 <meta name="apple-mobile-web-app-title" content="Dữ Liệu Thanh V">
-
-<meta name="description" content="Hệ thống quét mã QR và ghi nhận dữ liệu thanh V.">
-
+<meta name="description" content="Hệ thống quét mã QR và ghi nhận dữ liệu thanh V">
 <meta property="og:title" content="Dữ Liệu Thanh V">
-
 <meta property="og:site_name" content="Dữ Liệu Thanh V">
-
-<meta property="og:description" content="Hệ thống nhập liệu bằng mã QR - Dữ Liệu Thanh V.">
-
 <title>Dữ Liệu Thanh V</title>
 
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 
 <style>
-:root{
-  color-scheme:light;
-  --navy:#102b46;
-  --navy-2:#183f62;
-  --blue:#1769aa;
-  --blue-light:#eaf4ff;
-  --ink:#182536;
-  --muted:#718096;
-  --line:#e1e8f0;
-  --surface:#fff;
-  --page:#f2f5f9;
-  --green:#16834a;
-  --green-light:#e7f7ed;
-  --red:#b42318;
-  --red-light:#fff0ef;
-  --amber:#f5b544;
-  --shadow:0 10px 28px rgba(16,43,70,.07)
-}
-
-*{
-  box-sizing:border-box
-}
-
-html{
-  min-height:100%;
-  background:var(--page)
-}
-
-body{
-  margin:0;
-  min-height:100vh;
-  padding:0 0 calc(28px + env(safe-area-inset-bottom));
-  font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
-  color:var(--ink);
-  background:linear-gradient(180deg,#eaf1f8 0,#f4f6f9 250px,var(--page) 100%)
-}
-
-button,input,textarea{
-  font:inherit
-}
-
-button{
-  touch-action:manipulation
-}
-
-.app{
-  width:min(100% - 24px,760px);
-  margin:0 auto
-}
-
-.topbar{
-  margin:0 -12px 16px;
-  padding:24px 18px 22px;
-  background:linear-gradient(130deg,var(--navy),#1e527b);
-  color:#fff;
-  border-radius:0 0 26px 26px;
-  box-shadow:0 12px 26px rgba(16,43,70,.16)
-}
-
-.topbar-inner{
-  width:min(100%,760px);
-  margin:auto;
-  display:flex;
-  align-items:center;
-  gap:14px
-}
-
-.brand-mark{
-  width:48px;
-  height:48px;
-  flex:0 0 48px;
-  display:grid;
-  place-items:center;
-  border:1px solid rgba(255,255,255,.2);
-  border-radius:15px;
-  background:rgba(255,255,255,.12)
-}
-
-.brand-mark svg{
-  width:27px;
-  height:27px
-}
-
-.brand-copy{
-  min-width:0;
-  flex:1
-}
-
-.brand-copy h1{
-  margin:0;
-  font-size:21px;
-  line-height:1.2;
-  font-weight:850;
-  letter-spacing:.025em
-}
-
-.brand-copy p{
-  margin:5px 0 0;
-  color:#d8e8f5;
-  font-size:12px;
-  line-height:1.4
-}
-
-.live-chip{
-  display:inline-flex;
-  align-items:center;
-  gap:6px;
-  padding:7px 9px;
-  border:1px solid rgba(255,255,255,.23);
-  border-radius:999px;
-  color:#edf7ff;
-  font-size:10px;
-  font-weight:800;
-  letter-spacing:.06em;
-  white-space:nowrap
-}
-
-.live-dot{
-  width:7px;
-  height:7px;
-  border-radius:50%;
-  background:#67e3a1;
-  box-shadow:0 0 0 4px rgba(103,227,161,.12)
-}
-
-.notice{
-  display:flex;
-  align-items:flex-start;
-  gap:10px;
-  margin:0 0 13px;
-  padding:12px 14px;
-  border:1px solid #d6e4f2;
-  border-radius:14px;
-  background:#f7fbff;
-  color:#315574;
-  font-size:13px;
-  line-height:1.45;
-  font-weight:650
-}
-
-.notice-dot{
-  width:8px;
-  height:8px;
-  flex:0 0 8px;
-  margin-top:4px;
-  border-radius:50%;
-  background:#3688ca
-}
-
-.notice[data-type="success"]{
-  border-color:#c7ead3;
-  background:var(--green-light);
-  color:#17653c
-}
-
-.notice[data-type="success"] .notice-dot{
-  background:var(--green)
-}
-
-.notice[data-type="error"]{
-  border-color:#f4c9c6;
-  background:var(--red-light);
-  color:var(--red)
-}
-
-.notice[data-type="error"] .notice-dot{
-  background:#dc4a40
-}
-
-.notice[data-type="info"]{
-  border-color:#d6e4f2;
-  background:#f7fbff;
-  color:#315574
-}
-
-.card{
-  margin:0 0 14px;
-  padding:17px;
-  border:1px solid rgba(214,224,235,.85);
-  border-radius:19px;
-  background:var(--surface);
-  box-shadow:var(--shadow)
-}
-
-.card-heading{
-  display:flex;
-  align-items:center;
-  gap:11px;
-  margin:0 0 14px
-}
-
-.step{
-  width:30px;
-  height:30px;
-  flex:0 0 30px;
-  display:grid;
-  place-items:center;
-  border-radius:10px;
-  background:var(--blue-light);
-  color:var(--blue);
-  font-size:13px;
-  font-weight:850
-}
-
-.heading-copy{
-  min-width:0;
-  flex:1
-}
-
-.heading-copy h2{
-  margin:0;
-  font-size:15px;
-  line-height:1.25;
-  font-weight:850;
-  color:var(--navy)
-}
-
-.heading-copy p{
-  margin:3px 0 0;
-  color:var(--muted);
-  font-size:11px;
-  line-height:1.4
-}
-
-.camera-frame{
-  position:relative;
-  overflow:hidden;
-  border:1px solid #203b55;
-  border-radius:16px;
-  background:#071522;
-  min-height:245px
-}
-
-#reader{
-  width:100%;
-  min-height:245px;
-  overflow:hidden;
-  background:#071522
-}
-
-#reader video{
-  width:100%!important;
-  max-width:100%!important;
-  object-fit:cover;
-  border-radius:15px
-}
-
-#reader canvas{
-  max-width:100%
-}
-
-#reader__scan_region{
-  min-height:220px
-}
-
-#reader__dashboard{
-  display:none!important
-}
-
-#reader img{
-  display:none!important
-}
-
-.camera-hint{
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  gap:7px;
-  margin:11px 0 0;
-  color:#718096;
-  font-size:11px;
-  text-align:center
-}
-
-.camera-hint svg{
-  width:14px;
-  height:14px;
-  flex:0 0 14px
-}
-
-.action-row{
-  display:grid;
-  grid-template-columns:1.35fr 1fr;
-  gap:9px;
-  margin-top:13px
-}
-
-.btn{
-  display:inline-flex;
-  align-items:center;
-  justify-content:center;
-  gap:8px;
-  min-height:47px;
-  padding:12px 14px;
-  border:0;
-  border-radius:12px;
-  font-size:13px;
-  font-weight:850;
-  letter-spacing:.015em;
-  cursor:pointer;
-  transition:transform .12s ease,filter .12s ease,box-shadow .12s ease
-}
-
-.btn:active:not(:disabled){
-  transform:scale(.985)
-}
-
-.btn:disabled{
-  opacity:.48;
-  cursor:not-allowed
-}
-
-.btn svg{
-  width:17px;
-  height:17px;
-  flex:0 0 17px
-}
-
-.btn-primary{
-  color:#fff;
-  background:linear-gradient(135deg,#1b75b8,#145b94);
-  box-shadow:0 6px 14px rgba(23,105,170,.18)
-}
-
-.btn-flash{
-  color:#513600;
-  background:#fff2d2;
-  border:1px solid #f3dfad
-}
-
-.btn-soft{
-  color:#29445e;
-  background:#edf2f7;
-  border:1px solid #e0e8f0
-}
-
-.btn-save{
-  color:#fff;
-  background:linear-gradient(135deg,#1d9858,#137442);
-  box-shadow:0 7px 16px rgba(22,131,74,.17)
-}
-
-.qr-grid{
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:11px
-}
-
-.field{
-  min-width:0
-}
-
-.field.full{
-  grid-column:1/-1
-}
-
-.field label{
-  display:flex;
-  align-items:center;
-  gap:5px;
-  margin:0 0 6px;
-  color:#596b7e;
-  font-size:11px;
-  font-weight:800;
-  letter-spacing:.025em
-}
-
-.field input,.field textarea{
-  display:block;
-  width:100%;
-  min-width:0;
-  border:1px solid var(--line);
-  border-radius:11px;
-  padding:11px 12px;
-  background:#fff;
-  color:var(--ink);
-  font-size:14px;
-  line-height:1.35;
-  outline:none;
-  transition:border-color .15s ease,box-shadow .15s ease
-}
-
-.field input{
-  min-height:44px
-}
-
-.field input:focus,.field textarea:focus{
-  border-color:#65a6d8;
-  box-shadow:0 0 0 3px rgba(36,126,190,.1)
-}
-
-.field input[readonly]{
-  background:#f6f8fb;
-  color:#354b61;
-  border-color:#e5ebf2;
-  font-weight:650
-}
-
-.field input[readonly]:not(:placeholder-shown){
-  border-left:3px solid #7bb7df;
-  padding-left:10px
-}
-
-.field textarea{
-  min-height:76px;
-  resize:vertical
-}
-
-.field input::placeholder,.field textarea::placeholder{
-  color:#a0adbb;
-  font-weight:450
-}
-
-.field .required{
-  color:#cf3e37;
-  font-weight:900
-}
-
-.input-note{
-  margin:6px 0 0;
-  color:#8391a1;
-  font-size:10px;
-  line-height:1.35
-}
-
-.input-stack{
-  display:grid;
-  gap:12px
-}
-
-.form-actions{
-  display:grid;
-  grid-template-columns:.85fr 1.4fr;
-  gap:9px;
-  margin-top:15px;
-  padding-top:14px;
-  border-top:1px solid #edf1f5
-}
-
-.scan-lock{
-  display:flex;
-  align-items:center;
-  gap:7px;
-  margin-top:11px;
-  padding:9px 11px;
-  border-radius:10px;
-  background:#edf7ff;
-  color:#245c86;
-  font-size:11px;
-  font-weight:750
-}
-
-.scan-lock[hidden]{
-  display:none
-}
-
-.scan-lock svg{
-  width:15px;
-  height:15px;
-  flex:0 0 15px
-}
-
-.footer{
-  text-align:center;
-  padding:5px 0 10px;
-  color:#93a0af;
-  font-size:10px;
-  letter-spacing:.035em
-}
-
-@media(min-width:620px){
-
-  .topbar{
-    margin-top:18px;
-    border-radius:23px;
-    padding:22px 22px
-  }
-
-  .app{
-    width:min(100% - 36px,760px)
-  }
-
-  .card{
-    padding:20px
-  }
-
-  .camera-frame,#reader{
-    min-height:285px
-  }
-
-  .qr-grid{
-    gap:13px
-  }
-
-  .field input{
-    min-height:46px
-  }
-
-}
-
-@media(max-width:420px){
-
-  .app{
-    width:calc(100% - 18px)
-  }
-
-  .topbar{
-    margin-left:-9px;
-    margin-right:-9px;
-    padding:20px 14px 19px
-  }
-
-  .brand-copy h1{
-    font-size:19px
-  }
-
-  .live-chip{
-    padding:6px 7px;
-    font-size:9px
-  }
-
-  .card{
-    padding:14px;
-    border-radius:16px
-  }
-
-  .camera-frame,#reader{
-    min-height:220px
-  }
-
-  .qr-grid{
-    gap:9px
-  }
-
-  .field input,.field textarea{
-    font-size:13px;
-    padding:10px
-  }
-
-  .btn{
-    font-size:12px;
-    padding:11px 9px
-  }
-
-  .form-actions{
-    grid-template-columns:.9fr 1.25fr
-  }
-
-}
-
-@media(prefers-reduced-motion:reduce){
-
-  *{
-    transition:none!important
-  }
-
-}
+:root{color-scheme:light;--navy:#102b46;--navy-2:#183f62;--blue:#1769aa;--blue-light:#eaf4ff;--ink:#182536;--muted:#718096;--line:#e1e8f0;--surface:#fff;--page:#f2f5f9;--green:#16834a;--green-light:#e7f7ed;--red:#b42318;--red-light:#fff0ef;--amber:#f5b544;--shadow:0 10px 28px rgba(16,43,70,.07)}
+*{box-sizing:border-box}
+html{min-height:100%;background:var(--page)}
+body{margin:0;min-height:100vh;padding:0 0 calc(28px + env(safe-area-inset-bottom));font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:var(--ink);background:linear-gradient(180deg,#eaf1f8 0,#f4f6f9 250px,var(--page) 100%)}
+button,input,textarea{font:inherit}
+.app{width:min(100% - 24px,760px);margin:0 auto}
+.topbar{margin:0 -12px 16px;padding:24px 18px 22px;background:linear-gradient(130deg,var(--navy),#1e527b);color:#fff;border-radius:0 0 26px 26px;box-shadow:0 12px 26px rgba(16,43,70,.16)}
+.topbar-inner{width:min(100%,760px);margin:auto;display:flex;align-items:center;gap:14px}
+.brand-mark{width:48px;height:48px;flex:0 0 48px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.2);border-radius:15px;background:rgba(255,255,255,.12)}
+.brand-mark svg{width:27px;height:27px}
+.brand-copy{min-width:0;flex:1}
+.brand-copy h1{margin:0;font-size:21px;line-height:1.2;font-weight:850;letter-spacing:.045em}
+.brand-copy p{margin:5px 0 0;color:#d8e8f5;font-size:12px;line-height:1.4}
+.live-chip{display:inline-flex;align-items:center;gap:6px;padding:7px 9px;border:1px solid rgba(255,255,255,.23);border-radius:999px;color:#edf7ff;font-size:10px;font-weight:800;letter-spacing:.06em;white-space:nowrap}
+.live-dot{width:7px;height:7px;border-radius:50%;background:#67e3a1;box-shadow:0 0 0 4px rgba(103,227,161,.12)}
+.notice{display:flex;align-items:flex-start;gap:10px;margin:0 0 13px;padding:12px 14px;border:1px solid #d6e4f2;border-radius:14px;background:#f7fbff;color:#315574;font-size:13px;line-height:1.45;font-weight:650}
+.notice-dot{width:8px;height:8px;flex:0 0 8px;margin-top:4px;border-radius:50%;background:#3688ca}
+.notice[data-type="success"]{border-color:#c7ead3;background:var(--green-light);color:#17653c}
+.notice[data-type="success"] .notice-dot{background:var(--green)}
+.notice[data-type="error"]{border-color:#f4c9c6;background:var(--red-light);color:var(--red)}
+.notice[data-type="error"] .notice-dot{background:#dc4a40}
+.notice[data-type="info"]{border-color:#d6e4f2;background:#f7fbff;color:#315574}
+.card{margin:0 0 14px;padding:17px;border:1px solid rgba(214,224,235,.85);border-radius:19px;background:var(--surface);box-shadow:var(--shadow)}
+.card-heading{display:flex;align-items:center;gap:11px;margin:0 0 14px}
+.step{width:30px;height:30px;flex:0 0 30px;display:grid;place-items:center;border-radius:10px;background:var(--blue-light);color:var(--blue);font-size:13px;font-weight:850}
+.heading-copy{min-width:0;flex:1}
+.heading-copy h2{margin:0;font-size:15px;line-height:1.25;font-weight:850;color:var(--navy)}
+.heading-copy p{margin:3px 0 0;color:var(--muted);font-size:11px;line-height:1.4}
+.camera-frame{position:relative;overflow:hidden;border:1px solid #203b55;border-radius:16px;background:#071522;min-height:245px}
+#reader{width:100%;min-height:245px;overflow:hidden;background:#071522}
+#reader video{width:100%!important;max-width:100%!important;object-fit:cover;border-radius:15px}
+#reader canvas{max-width:100%}
+#reader__scan_region{min-height:220px}
+#reader__dashboard{display:none!important}
+#reader img{display:none!important}
+.camera-hint{display:flex;align-items:center;justify-content:center;gap:7px;margin:11px 0 0;color:#718096;font-size:11px;text-align:center}
+.camera-hint svg{width:14px;height:14px;flex:0 0 14px}
+.action-row{display:grid;grid-template-columns:1.35fr 1fr;gap:9px;margin-top:13px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:47px;padding:12px 14px;border:0;border-radius:12px;font-size:13px;font-weight:850;letter-spacing:.015em;cursor:pointer;transition:transform .12s ease,filter .12s ease,box-shadow .12s ease}
+.btn:active:not(:disabled){transform:scale(.985)}
+.btn:disabled{opacity:.48;cursor:not-allowed}
+.btn svg{width:17px;height:17px;flex:0 0 17px}
+.btn-primary{color:#fff;background:linear-gradient(135deg,#1b75b8,#145b94);box-shadow:0 6px 14px rgba(23,105,170,.18)}
+.btn-flash{color:#513600;background:#fff2d2;border:1px solid #f3dfad}
+.btn-soft{color:#29445e;background:#edf2f7;border:1px solid #e0e8f0}
+.btn-save{color:#fff;background:linear-gradient(135deg,#1d9858,#137442);box-shadow:0 7px 16px rgba(22,131,74,.17)}
+.qr-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.field{min-width:0}
+.field.full{grid-column:1/-1}
+.field label{display:flex;align-items:center;gap:5px;margin:0 0 6px;color:#596b7e;font-size:11px;font-weight:800;letter-spacing:.025em}
+.field input,.field textarea{display:block;width:100%;min-width:0;border:1px solid var(--line);border-radius:11px;padding:11px 12px;background:#fff;color:var(--ink);font-size:14px;line-height:1.35;outline:none;transition:border-color .15s ease,box-shadow .15s ease}
+.field input{min-height:44px}
+.field input:focus,.field textarea:focus{border-color:#65a6d8;box-shadow:0 0 0 3px rgba(36,126,190,.1)}
+.field input[readonly]{background:#f6f8fb;color:#354b61;border-color:#e5ebf2;font-weight:650}
+.field input[readonly]:not(:placeholder-shown){border-left:3px solid #7bb7df;padding-left:10px}
+.field textarea{min-height:76px;resize:vertical}
+.field input::placeholder,.field textarea::placeholder{color:#a0adbb;font-weight:450}
+.field .required{color:#cf3e37;font-weight:900}
+.input-note{margin:6px 0 0;color:#8391a1;font-size:10px;line-height:1.35}
+.input-stack{display:grid;gap:12px}
+.form-actions{display:grid;grid-template-columns:.85fr 1.4fr;gap:9px;margin-top:15px;padding-top:14px;border-top:1px solid #edf1f5}
+.scan-lock{display:flex;align-items:center;gap:7px;margin-top:11px;padding:9px 11px;border-radius:10px;background:#edf7ff;color:#245c86;font-size:11px;font-weight:750}
+.scan-lock[hidden]{display:none}
+.scan-lock svg{width:15px;height:15px;flex:0 0 15px}
+.footer{text-align:center;padding:5px 0 10px;color:#93a0af;font-size:10px;letter-spacing:.035em}
+@media(min-width:620px){.topbar{margin-top:18px;border-radius:23px;padding:22px 22px}.app{width:min(100% - 36px,760px)}.card{padding:20px}.camera-frame,#reader{min-height:285px}.qr-grid{gap:13px}.field input{min-height:46px}}
+@media(max-width:420px){.app{width:calc(100% - 18px)}.topbar{margin-left:-9px;margin-right:-9px;padding:20px 14px 19px}.brand-copy h1{font-size:19px}.live-chip{padding:6px 7px;font-size:9px}.card{padding:14px;border-radius:16px}.camera-frame,#reader{min-height:220px}.qr-grid{gap:9px}.field input,.field textarea{font-size:13px;padding:10px}.btn{font-size:12px;padding:11px 9px}.form-actions{grid-template-columns:.9fr 1.25fr}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 
 <body>
 
 <header class="topbar">
-
   <div class="topbar-inner">
 
     <div class="brand-mark" aria-hidden="true">
-
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
         <path d="M4 4h5v5H4zM15 4h5v5h-5zM4 15h5v5H4z"/>
         <path d="M15 15h2v2h-2zM19 15v2M15 20h2M20 19v1M11.5 4v3M11.5 12h2.5M4 11.5h3M11.5 17v3"/>
       </svg>
-
     </div>
 
     <div class="brand-copy">
-
-      <h1>Dữ Liệu Thanh V</h1>
-
+      <h1>DỮ LIỆU THANH V</h1>
       <p>Quét mã lệnh · Ghi nhận nhập kho</p>
-
     </div>
 
     <div class="live-chip">
@@ -614,87 +108,61 @@ button{
     </div>
 
   </div>
-
 </header>
 
 <main class="app">
 
   <div id="status" class="notice" data-type="info" role="status" aria-live="polite">
-
     <span class="notice-dot"></span>
-
-    <span id="statusText">
-      Sẵn sàng. Nhấn Bắt đầu quét để đọc mã QR.
-    </span>
-
+    <span id="statusText">Sẵn sàng. Nhấn Bắt đầu quét để đọc mã QR.</span>
   </div>
 
   <section class="card">
 
     <div class="card-heading">
-
       <span class="step">01</span>
-
       <div class="heading-copy">
-
         <h2>Quét mã QR đơn hàng</h2>
-
         <p>Đưa mã QR vào giữa khung camera</p>
-
       </div>
-
     </div>
 
     <div class="camera-frame">
-
       <div id="reader"></div>
-
     </div>
 
     <div class="camera-hint">
-
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
         <path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/>
         <path d="M8 12h8M12 8v8"/>
       </svg>
-
       Giữ mã QR rõ nét, đủ sáng và nằm trọn trong khung
-
     </div>
 
     <div class="action-row">
 
       <button id="scanButton" class="btn btn-primary" type="button">
-
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2"/>
           <path d="M8 12h8M12 8v8"/>
         </svg>
-
         <span id="scanButtonText">BẮT ĐẦU QUÉT</span>
-
       </button>
 
       <button id="flashButton" class="btn btn-flash" type="button" disabled>
-
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
           <path d="M13 2 4 14h7l-1 8 10-13h-7z"/>
         </svg>
-
         <span id="flashButtonText">FLASH</span>
-
       </button>
 
     </div>
 
     <div id="lockMessage" class="scan-lock" hidden>
-
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <path d="M5 12.5 9.5 17 19 7.5"/>
       </svg>
-
       Đã nhận mã QR. Thông tin đã được điền vào biểu mẫu.
-
     </div>
 
   </section>
@@ -702,59 +170,38 @@ button{
   <section class="card">
 
     <div class="card-heading">
-
       <span class="step">02</span>
-
       <div class="heading-copy">
-
         <h2>Thông tin đơn hàng</h2>
-
         <p>Tự động lấy từ QR · Không thể chỉnh sửa</p>
-
       </div>
-
     </div>
 
     <div class="qr-grid">
 
       <div class="field">
-
         <label for="khachHang">KHÁCH HÀNG</label>
-
         <input id="khachHang" type="text" readonly placeholder="Chờ quét QR">
-
       </div>
 
       <div class="field">
-
         <label for="donHang">ĐƠN HÀNG</label>
-
         <input id="donHang" type="text" readonly placeholder="Chờ quét QR">
-
       </div>
 
       <div class="field">
-
         <label for="maLenh">MÃ LỆNH</label>
-
         <input id="maLenh" type="text" readonly placeholder="Chờ quét QR">
-
       </div>
 
       <div class="field">
-
         <label for="quyCach">QUY CÁCH ĐƠN HÀNG</label>
-
         <input id="quyCach" type="text" readonly placeholder="Chờ quét QR">
-
       </div>
 
       <div class="field full">
-
         <label for="soLuongYeuCau">SỐ LƯỢNG YÊU CẦU</label>
-
         <input id="soLuongYeuCau" type="text" readonly placeholder="Chờ quét QR">
-
       </div>
 
     </div>
@@ -764,64 +211,29 @@ button{
   <section class="card">
 
     <div class="card-heading">
-
       <span class="step">03</span>
-
       <div class="heading-copy">
-
         <h2>Xác nhận nhập kho</h2>
-
         <p>Nhập số lượng thực tế và thông tin vị trí</p>
-
       </div>
-
     </div>
 
     <div class="input-stack">
 
       <div class="field">
-
-        <label for="soLuongNhap">
-          SỐ LƯỢNG NHẬP <span class="required">*</span>
-        </label>
-
-        <input
-          id="soLuongNhap"
-          type="text"
-          inputmode="decimal"
-          autocomplete="off"
-          placeholder="Nhập số lượng thực tế"
-        >
-
-        <p class="input-note">
-          Bắt buộc · Chỉ nhập số lớn hơn 0
-        </p>
-
+        <label for="soLuongNhap">SỐ LƯỢNG NHẬP <span class="required">*</span></label>
+        <input id="soLuongNhap" type="text" inputmode="decimal" autocomplete="off" placeholder="Nhập số lượng thực tế">
+        <p class="input-note">Bắt buộc · Chỉ nhập số lớn hơn 0</p>
       </div>
 
       <div class="field">
-
         <label for="viTriNhap">VỊ TRÍ NHẬP</label>
-
-        <input
-          id="viTriNhap"
-          type="text"
-          autocomplete="off"
-          placeholder="Ví dụ: A01-01"
-        >
-
+        <input id="viTriNhap" type="text" autocomplete="off" placeholder="Ví dụ: A01-01">
       </div>
 
       <div class="field">
-
         <label for="ghiChu">GHI CHÚ</label>
-
-        <textarea
-          id="ghiChu"
-          autocomplete="off"
-          placeholder="Thông tin bổ sung nếu có"
-        ></textarea>
-
+        <textarea id="ghiChu" autocomplete="off" placeholder="Thông tin bổ sung nếu có"></textarea>
       </div>
 
     </div>
@@ -833,161 +245,99 @@ button{
       </button>
 
       <button id="saveButton" class="btn btn-save" type="button" disabled>
-
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M5 12.5 9.5 17 19 7.5"/>
         </svg>
-
         <span id="saveButtonText">GHI DỮ LIỆU</span>
-
       </button>
 
     </div>
 
   </section>
 
-  <div class="footer">
-    HỆ THỐNG DỮ LIỆU THANH V
-  </div>
+  <div class="footer">HỆ THỐNG DỮ LIỆU THANH V</div>
 
 </main>
 
 <script>
-'use strict';
-
 const API_URL = 'https://script.google.com/macros/s/AKfycbzgY1CXXxzXpCQUHkFbf-7F00PctJqsQ4d_xsmzFKLB0FNO0qNnr_hVZ5kZM6tKgME_/exec';
-
 const API_TOKEN = 'QR_KIEM_TON_2026';
-
 const REQUEST_TIMEOUT_MS = 30000;
 
 const SCAN_CONFIG = {
-
   fps: 15,
-
   qrbox: function(viewfinderWidth, viewfinderHeight) {
-
-    const edge = Math.min(
-      viewfinderWidth,
-      viewfinderHeight
-    );
-
-    const size = Math.max(
-      120,
-      Math.min(260, Math.floor(edge * 0.88))
-    );
+    const edge = Math.min(viewfinderWidth, viewfinderHeight);
+    const size = Math.max(120, Math.min(260, Math.floor(edge * 0.88)));
 
     return {
       width: Math.min(size, viewfinderWidth),
       height: Math.min(size, viewfinderHeight)
     };
-
   },
-
   aspectRatio: 4 / 3
-
 };
 
 let scanner = null;
-
 let scannerRunning = false;
 let scannerStarting = false;
 let scannerStopPromise = null;
-
 let scanLocked = false;
 let flashOn = false;
 let saving = false;
-
 let currentRequestId = '';
 let qrData = null;
 
 const fields = {
-
   khachHang: document.getElementById('khachHang'),
-
   donHang: document.getElementById('donHang'),
-
   maLenh: document.getElementById('maLenh'),
-
   quyCach: document.getElementById('quyCach'),
-
   soLuongYeuCau: document.getElementById('soLuongYeuCau'),
-
   soLuongNhap: document.getElementById('soLuongNhap'),
-
   viTriNhap: document.getElementById('viTriNhap'),
-
   ghiChu: document.getElementById('ghiChu')
-
 };
 
 const statusElement = document.getElementById('status');
 const statusText = document.getElementById('statusText');
-
 const scanButton = document.getElementById('scanButton');
 const scanButtonText = document.getElementById('scanButtonText');
-
 const flashButton = document.getElementById('flashButton');
 const flashButtonText = document.getElementById('flashButtonText');
-
 const rescanButton = document.getElementById('rescanButton');
-
 const saveButton = document.getElementById('saveButton');
 const saveButtonText = document.getElementById('saveButtonText');
-
 const lockMessage = document.getElementById('lockMessage');
 
 function setStatus(message, type) {
-
   statusText.textContent = message;
-
   statusElement.dataset.type = type || 'info';
-
 }
 
 function createRequestId() {
-
-  if (
-    window.crypto &&
-    typeof window.crypto.randomUUID === 'function'
-  ) {
-
+  if (window.crypto && typeof window.crypto.randomUUID === 'function') {
     return window.crypto.randomUUID();
-
   }
 
-  return Date.now().toString(36) +
-    '-' +
-    Math.random().toString(36).slice(2, 14);
-
+  return Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 14);
 }
 
 function parseNumber(value) {
-
   const normalized = String(value || '')
     .trim()
     .replace(/\s+/g, '')
     .replace(',', '.');
 
-  if (!/^\d+(?:\.\d+)?$/.test(normalized)) {
-
-    return null;
-
-  }
+  if (!/^\d+(?:\.\d+)?$/.test(normalized)) return null;
 
   const number = Number(normalized);
 
-  return Number.isFinite(number) && number > 0
-    ? number
-    : null;
-
+  return Number.isFinite(number) && number > 0 ? number : null;
 }
 
 function parseQrText(text) {
-
-  const parts = String(text || '')
-    .split('|')
-    .map(value => value.trim());
+  const parts = String(text || '').split('|').map(value => value.trim());
 
   const names = [
     'Khách hàng',
@@ -998,647 +348,337 @@ function parseQrText(text) {
   ];
 
   if (parts.length !== 5) {
-
-    throw new Error(
-      'QR phải có đúng 5 trường: Khách hàng | Đơn hàng | Mã lệnh | Quy cách đơn hàng | Số lượng yêu cầu.'
-    );
-
+    throw new Error('QR phải có đúng 5 trường: Khách hàng | Đơn hàng | Mã lệnh | Quy cách đơn hàng | Số lượng yêu cầu.');
   }
 
   parts.forEach((value, index) => {
-
-    if (!value) {
-
-      throw new Error(
-        'QR thiếu trường ' + names[index] + '.'
-      );
-
-    }
-
+    if (!value) throw new Error('QR thiếu trường ' + names[index] + '.');
   });
 
   if (parseNumber(parts[4]) === null) {
-
-    throw new Error(
-      'Số lượng yêu cầu trong QR không hợp lệ.'
-    );
-
+    throw new Error('Số lượng yêu cầu trong QR không hợp lệ.');
   }
 
   return {
-
     khachHang: parts[0],
-
     donHang: parts[1],
-
     maLenh: parts[2],
-
     quyCach: parts[3],
-
     soLuongYeuCau: parts[4]
-
   };
-
 }
 
 function fillQrFields(data) {
-
   fields.khachHang.value = data.khachHang;
-
   fields.donHang.value = data.donHang;
-
   fields.maLenh.value = data.maLenh;
-
   fields.quyCach.value = data.quyCach;
-
   fields.soLuongYeuCau.value = data.soLuongYeuCau;
-
 }
 
 function clearFormFields() {
-
-  Object.values(fields).forEach(function(field) {
-
+  Object.values(fields).forEach(field => {
     field.value = '';
-
   });
 
   qrData = null;
-
   currentRequestId = '';
-
   scanLocked = false;
-
-  flashOn = false;
-
   lockMessage.hidden = true;
-
   saveButton.disabled = true;
-
   saveButtonText.textContent = 'GHI DỮ LIỆU';
-
-  flashButton.disabled = true;
-
-  flashButtonText.textContent = 'FLASH';
-
 }
 
 function getScanner() {
-
   if (!scanner) {
-
     if (typeof Html5Qrcode === 'undefined') {
-
-      throw new Error(
-        'Không tải được bộ quét QR. Hãy tải lại trang và kiểm tra kết nối Internet.'
-      );
-
+      throw new Error('Không tải được bộ quét QR. Hãy tải lại trang và kiểm tra kết nối Internet.');
     }
 
     scanner = new Html5Qrcode('reader', {
-
       verbose: false,
-
-      formatsToSupport: [
-        Html5QrcodeSupportedFormats.QR_CODE
-      ],
-
+      formatsToSupport: [Html5QrcodeSupportedFormats.QR_CODE],
       useBarCodeDetectorIfSupported: true
-
     });
-
   }
 
   return scanner;
-
 }
 
 async function startScanner(preserveStatus) {
-
-  if (
-    scannerRunning ||
-    scannerStarting ||
-    saving ||
-    scanLocked
-  ) {
-
-    return;
-
-  }
+  if (scannerRunning || scannerStarting || saving || scanLocked) return;
 
   scannerStarting = true;
-
   scanButton.disabled = true;
-
   scanButtonText.textContent = 'ĐANG MỞ CAMERA...';
 
   if (!preserveStatus) {
-
-    setStatus(
-      'Đang kết nối camera sau...',
-      'info'
-    );
-
+    setStatus('Đang kết nối camera sau...', 'info');
   }
 
   try {
-
     if (scannerStopPromise) {
-
       await scannerStopPromise;
-
     }
 
     const activeScanner = getScanner();
 
     await activeScanner.start(
-
       { facingMode: { ideal: 'environment' } },
-
       SCAN_CONFIG,
-
       onScanSuccess,
-
       onScanFailure
-
     );
 
     scannerRunning = true;
-
     scannerStarting = false;
-
     scanButton.disabled = true;
-
     scanButtonText.textContent = 'CAMERA ĐANG QUÉT';
 
     await updateFlashAvailability();
 
     if (!preserveStatus) {
-
-      setStatus(
-        'Đưa mã QR vào giữa khung camera.',
-        'info'
-      );
-
+      setStatus('Đưa mã QR vào giữa khung camera.', 'info');
     }
-
   } catch (error) {
-
     scannerRunning = false;
-
     scannerStarting = false;
-
     scanButton.disabled = false;
-
     scanButtonText.textContent = 'BẮT ĐẦU QUÉT';
-
     flashButton.disabled = true;
-
     flashButtonText.textContent = 'FLASH';
 
-    const message = error && error.message
-      ? error.message.toLowerCase()
-      : String(error).toLowerCase();
+    const message = error && error.message ? error.message : String(error);
 
-    if (
-      message.includes('permission') ||
-      message.includes('notallowed') ||
-      message.includes('denied')
-    ) {
-
-      setStatus(
-        'Trình duyệt chưa được cấp quyền camera. Hãy cho phép Camera rồi thử lại.',
-        'error'
-      );
-
-    } else {
-
-      setStatus(
-        'Không mở được camera. Hãy kiểm tra quyền camera và thử tải lại trang.',
-        'error'
-      );
-
-    }
-
+    setStatus(
+      message.toLowerCase().includes('permission') ||
+      message.toLowerCase().includes('notallowed')
+        ? 'Trình duyệt chưa được cấp quyền camera. Hãy cho phép Camera rồi thử lại.'
+        : 'Không mở được camera. Hãy kiểm tra quyền camera và thử tải lại trang.',
+      'error'
+    );
   }
-
 }
 
 function stopScanner() {
-
-  if (scannerStopPromise) {
-
-    return scannerStopPromise;
-
-  }
-
-  if (!scanner || !scannerRunning) {
-
-    return Promise.resolve();
-
-  }
+  if (scannerStopPromise) return scannerStopPromise;
+  if (!scanner || !scannerRunning) return Promise.resolve();
 
   const activeScanner = scanner;
-
   scannerRunning = false;
-
   flashOn = false;
-
   flashButton.disabled = true;
-
   flashButtonText.textContent = 'FLASH';
 
   scannerStopPromise = activeScanner.stop()
-
-    .catch(function() {})
-
-    .finally(function() {
-
+    .catch(() => {})
+    .finally(() => {
       scannerStopPromise = null;
-
     });
 
   return scannerStopPromise;
-
 }
 
 async function updateFlashAvailability() {
-
   try {
+    const capabilities = scanner && scanner.getRunningTrackCapabilities
+      ? scanner.getRunningTrackCapabilities()
+      : null;
 
-    const capabilities =
-      scanner && scanner.getRunningTrackCapabilities
-        ? scanner.getRunningTrackCapabilities()
-        : null;
-
-    const supported = Boolean(
-      capabilities && capabilities.torch
-    );
+    const supported = Boolean(capabilities && capabilities.torch);
 
     flashButton.disabled = !supported;
-
     flashButtonText.textContent = supported
       ? (flashOn ? 'TẮT FLASH' : 'BẬT FLASH')
       : 'FLASH';
-
   } catch (error) {
-
     flashButton.disabled = true;
-
     flashButtonText.textContent = 'FLASH';
-
   }
-
 }
 
 async function toggleFlash() {
-
-  if (
-    !scanner ||
-    !scannerRunning ||
-    flashButton.disabled
-  ) {
-
-    return;
-
-  }
+  if (!scanner || !scannerRunning || flashButton.disabled) return;
 
   try {
-
     await scanner.applyVideoConstraints({
-
-      advanced: [
-        { torch: !flashOn }
-      ]
-
+      advanced: [{ torch: !flashOn }]
     });
 
     flashOn = !flashOn;
-
-    flashButtonText.textContent = flashOn
-      ? 'TẮT FLASH'
-      : 'BẬT FLASH';
-
+    flashButtonText.textContent = flashOn ? 'TẮT FLASH' : 'BẬT FLASH';
   } catch (error) {
-
-    setStatus(
-      'Thiết bị hoặc trình duyệt không hỗ trợ điều khiển đèn flash.',
-      'error'
-    );
-
+    setStatus('Thiết bị hoặc trình duyệt không hỗ trợ điều khiển đèn flash.', 'error');
   }
-
 }
 
 function onScanSuccess(decodedText) {
-
-  if (scanLocked || saving) {
-
-    return;
-
-  }
+  if (scanLocked || saving) return;
 
   let data;
 
   try {
-
     data = parseQrText(decodedText);
-
   } catch (error) {
-
     setStatus(error.message, 'error');
-
     return;
-
   }
 
   scanLocked = true;
-
   qrData = data;
-
   currentRequestId = createRequestId();
 
   fillQrFields(data);
-
   lockMessage.hidden = false;
-
   scanButton.disabled = false;
-
   scanButtonText.textContent = 'QUÉT MÃ TIẾP';
-
   saveButton.disabled = false;
 
-  setStatus(
-    'Quét thành công. Nhập số lượng thực tế rồi ghi dữ liệu.',
-    'success'
-  );
+  setStatus('Quét thành công. Nhập số lượng thực tế rồi ghi dữ liệu.', 'success');
 
-  fields.soLuongNhap.focus({
-    preventScroll: true
-  });
+  fields.soLuongNhap.focus({ preventScroll: true });
 
   stopScanner();
-
 }
 
 function onScanFailure() {}
 
 function jsonpRequest(params) {
-
-  return new Promise(function(resolve, reject) {
-
-    if (
-      !API_URL ||
-      API_URL.indexOf('/exec') === -1 ||
-      API_URL.indexOf('PASTE_') !== -1
-    ) {
-
-      reject(
-        new Error('Chưa cấu hình URL Web App trong index.html.')
-      );
-
+  return new Promise((resolve, reject) => {
+    if (!API_URL || API_URL.indexOf('/exec') === -1 || API_URL.indexOf('PASTE_') !== -1) {
+      reject(new Error('Chưa cấu hình URL Web App trong index.html.'));
       return;
-
     }
 
-    const callbackName =
-      'duLieuThanhV_' +
-      Date.now() +
-      '_' +
-      Math.floor(Math.random() * 1000000);
-
+    const callbackName = 'qrKiemTon_' + Date.now() + '_' + Math.floor(Math.random() * 1000000);
     const script = document.createElement('script');
-
     let finished = false;
 
-    const timer = setTimeout(function() {
-
-      if (finished) return;
-
-      finished = true;
-
-      cleanup();
-
-      reject(
-        new Error(
-          'Hệ thống phản hồi quá lâu. Dữ liệu vẫn được giữ lại để anh gửi lại.'
-        )
-      );
-
-    }, REQUEST_TIMEOUT_MS);
-
-    function cleanup() {
-
+    const cleanup = () => {
       clearTimeout(timer);
 
       try {
-
         delete window[callbackName];
-
       } catch (error) {
-
         window[callbackName] = undefined;
-
       }
 
       if (script.parentNode) {
-
         script.parentNode.removeChild(script);
-
       }
-
-    }
-
-    window[callbackName] = function(result) {
-
-      if (finished) return;
-
-      finished = true;
-
-      cleanup();
-
-      resolve(result);
-
     };
 
-    script.onerror = function() {
-
+    const timer = setTimeout(() => {
       if (finished) return;
 
       finished = true;
-
       cleanup();
 
-      reject(
-        new Error('Không thể kết nối với Apps Script.')
-      );
+      reject(new Error('Hệ thống phản hồi quá lâu. Dữ liệu vẫn được giữ lại để anh gửi lại.'));
+    }, REQUEST_TIMEOUT_MS);
 
+    window[callbackName] = result => {
+      if (finished) return;
+
+      finished = true;
+      cleanup();
+      resolve(result);
+    };
+
+    script.onerror = () => {
+      if (finished) return;
+
+      finished = true;
+      cleanup();
+
+      reject(new Error('Không thể kết nối với Apps Script.'));
     };
 
     params.set('callback', callbackName);
-
     params.set('_', String(Date.now()));
 
     script.async = true;
-
     script.src = API_URL + '?' + params.toString();
 
     document.body.appendChild(script);
-
   });
-
 }
 
 async function saveData() {
-
   if (saving) return;
 
-  if (
-    !scanLocked ||
-    !qrData ||
-    !currentRequestId
-  ) {
-
-    setStatus(
-      'Vui lòng quét QR trước khi ghi dữ liệu.',
-      'error'
-    );
-
+  if (!scanLocked || !qrData || !currentRequestId) {
+    setStatus('Vui lòng quét QR trước khi ghi dữ liệu.', 'error');
     return;
-
   }
 
-  const soLuongNhap =
-    fields.soLuongNhap.value.trim();
-
-  const viTriNhap =
-    fields.viTriNhap.value.trim();
-
-  const ghiChu =
-    fields.ghiChu.value.trim();
+  const soLuongNhap = fields.soLuongNhap.value.trim();
+  const viTriNhap = fields.viTriNhap.value.trim();
+  const ghiChu = fields.ghiChu.value.trim();
 
   if (parseNumber(soLuongNhap) === null) {
-
-    setStatus(
-      'Vui lòng nhập Số lượng nhập lớn hơn 0.',
-      'error'
-    );
-
+    setStatus('Vui lòng nhập Số lượng nhập lớn hơn 0.', 'error');
     fields.soLuongNhap.focus();
-
     return;
-
   }
 
   saving = true;
-
   saveButton.disabled = true;
-
   rescanButton.disabled = true;
-
   scanButton.disabled = true;
-
   saveButtonText.textContent = 'ĐANG GHI...';
 
-  setStatus(
-    'Đang gửi dữ liệu lên Google Sheets...',
-    'info'
-  );
+  setStatus('Đang gửi dữ liệu lên Google Sheets...', 'info');
 
   const params = new URLSearchParams({
-
     token: API_TOKEN,
-
     action: 'save',
-
     source: 'QR',
-
     requestId: currentRequestId,
-
     khachHang: qrData.khachHang,
-
     donHang: qrData.donHang,
-
     maLenh: qrData.maLenh,
-
     quyCach: qrData.quyCach,
-
     soLuongYeuCau: qrData.soLuongYeuCau,
-
     soLuongNhap: soLuongNhap,
-
     viTriNhap: viTriNhap,
-
     ghiChu: ghiChu
-
   });
 
   try {
-
     const result = await jsonpRequest(params);
 
     if (!result || result.success !== true) {
-
-      throw new Error(
-        result && result.message
-          ? result.message
-          : 'Không thể ghi dữ liệu.'
-      );
-
+      throw new Error(result && result.message ? result.message : 'Không thể ghi dữ liệu.');
     }
 
     saving = false;
-
     rescanButton.disabled = false;
 
     clearFormFields();
 
     scanButton.disabled = true;
-
     scanButtonText.textContent = 'ĐANG MỞ CAMERA...';
 
-    setStatus(
-      result.message || 'Đã ghi dữ liệu thành công.',
-      'success'
-    );
+    setStatus(result.message || 'Đã ghi dữ liệu thành công.', 'success');
 
     await startScanner(true);
-
   } catch (error) {
-
     saving = false;
-
     saveButton.disabled = false;
-
     rescanButton.disabled = false;
-
     scanButton.disabled = false;
-
     scanButtonText.textContent = 'QUÉT MÃ TIẾP';
-
     saveButtonText.textContent = 'GHI DỮ LIỆU';
 
-    setStatus(
-      error && error.message
-        ? error.message
-        : 'Có lỗi khi gửi dữ liệu.',
-      'error'
-    );
-
+    setStatus(error.message || 'Có lỗi khi gửi dữ liệu.', 'error');
   }
-
 }
 
 async function rescan() {
-
-  if (saving || scannerStarting) {
-
-    return;
-
-  }
+  if (saving || scannerStarting) return;
 
   rescanButton.disabled = true;
-
   scanButton.disabled = true;
 
   await stopScanner();
@@ -1646,57 +686,33 @@ async function rescan() {
   clearFormFields();
 
   scanButton.disabled = false;
-
   scanButtonText.textContent = 'BẮT ĐẦU QUÉT';
 
-  setStatus(
-    'Đã làm mới biểu mẫu. Đang mở camera...',
-    'info'
-  );
+  setStatus('Đã làm mới biểu mẫu. Đang mở camera...', 'info');
 
   rescanButton.disabled = false;
 
   await startScanner(true);
-
 }
 
-scanButton.addEventListener('click', function() {
-
+scanButton.addEventListener('click', () => {
   if (scanLocked) {
-
     rescan();
-
   } else {
-
     startScanner(false);
-
   }
-
 });
 
-flashButton.addEventListener(
-  'click',
-  toggleFlash
-);
+flashButton.addEventListener('click', toggleFlash);
+rescanButton.addEventListener('click', rescan);
+saveButton.addEventListener('click', saveData);
 
-rescanButton.addEventListener(
-  'click',
-  rescan
-);
-
-saveButton.addEventListener(
-  'click',
-  saveData
-);
-
-window.addEventListener('pagehide', function() {
-
+window.addEventListener('pagehide', () => {
   if (scanner && scannerRunning) {
-
-    scanner.stop().catch(function() {});
-
+    try {
+      scanner.stop();
+    } catch (error) {}
   }
-
 });
 </script>
 
