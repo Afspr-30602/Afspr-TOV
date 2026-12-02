@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -6,82 +7,451 @@
 <meta name="theme-color" content="#102b46">
 <meta name="application-name" content="Dữ Liệu Thanh V">
 <meta name="apple-mobile-web-app-title" content="Dữ Liệu Thanh V">
-<meta name="description" content="Hệ thống quét mã QR và ghi nhận dữ liệu thanh V">
+<meta name="description" content="Hệ thống quét mã QR và ghi nhận dữ liệu thanh V.">
 <meta property="og:title" content="Dữ Liệu Thanh V">
 <meta property="og:site_name" content="Dữ Liệu Thanh V">
+<meta property="og:description" content="Hệ thống nhập liệu bằng mã QR - Dữ Liệu Thanh V.">
+
 <title>Dữ Liệu Thanh V</title>
 
-<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<link rel="preconnect" href="https://unpkg.com">
+<script defer src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 
 <style>
-:root{color-scheme:light;--navy:#102b46;--navy-2:#183f62;--blue:#1769aa;--blue-light:#eaf4ff;--ink:#182536;--muted:#718096;--line:#e1e8f0;--surface:#fff;--page:#f2f5f9;--green:#16834a;--green-light:#e7f7ed;--red:#b42318;--red-light:#fff0ef;--amber:#f5b544;--shadow:0 10px 28px rgba(16,43,70,.07)}
+:root{
+  color-scheme:light;
+  --navy:#102b46;
+  --blue:#1769aa;
+  --ink:#182536;
+  --muted:#718096;
+  --line:#e1e8f0;
+  --surface:#fff;
+  --page:#f3f5f8;
+  --green:#16834a;
+  --green-light:#e7f7ed;
+  --red:#b42318;
+  --red-light:#fff0ef;
+}
+
 *{box-sizing:border-box}
-html{min-height:100%;background:var(--page)}
-body{margin:0;min-height:100vh;padding:0 0 calc(28px + env(safe-area-inset-bottom));font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:var(--ink);background:linear-gradient(180deg,#eaf1f8 0,#f4f6f9 250px,var(--page) 100%)}
+
+html{
+  min-height:100%;
+  background:var(--page)
+}
+
+body{
+  margin:0;
+  min-height:100vh;
+  padding:0 0 calc(24px + env(safe-area-inset-bottom));
+  font-family:Inter,Arial,sans-serif;
+  color:var(--ink);
+  background:var(--page)
+}
+
 button,input,textarea{font:inherit}
-.app{width:min(100% - 24px,760px);margin:0 auto}
-.topbar{margin:0 -12px 16px;padding:24px 18px 22px;background:linear-gradient(130deg,var(--navy),#1e527b);color:#fff;border-radius:0 0 26px 26px;box-shadow:0 12px 26px rgba(16,43,70,.16)}
-.topbar-inner{width:min(100%,760px);margin:auto;display:flex;align-items:center;gap:14px}
-.brand-mark{width:48px;height:48px;flex:0 0 48px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.2);border-radius:15px;background:rgba(255,255,255,.12)}
-.brand-mark svg{width:27px;height:27px}
-.brand-copy{min-width:0;flex:1}
-.brand-copy h1{margin:0;font-size:21px;line-height:1.2;font-weight:850;letter-spacing:.045em}
-.brand-copy p{margin:5px 0 0;color:#d8e8f5;font-size:12px;line-height:1.4}
-.live-chip{display:inline-flex;align-items:center;gap:6px;padding:7px 9px;border:1px solid rgba(255,255,255,.23);border-radius:999px;color:#edf7ff;font-size:10px;font-weight:800;letter-spacing:.06em;white-space:nowrap}
-.live-dot{width:7px;height:7px;border-radius:50%;background:#67e3a1;box-shadow:0 0 0 4px rgba(103,227,161,.12)}
-.notice{display:flex;align-items:flex-start;gap:10px;margin:0 0 13px;padding:12px 14px;border:1px solid #d6e4f2;border-radius:14px;background:#f7fbff;color:#315574;font-size:13px;line-height:1.45;font-weight:650}
-.notice-dot{width:8px;height:8px;flex:0 0 8px;margin-top:4px;border-radius:50%;background:#3688ca}
-.notice[data-type="success"]{border-color:#c7ead3;background:var(--green-light);color:#17653c}
-.notice[data-type="success"] .notice-dot{background:var(--green)}
-.notice[data-type="error"]{border-color:#f4c9c6;background:var(--red-light);color:var(--red)}
-.notice[data-type="error"] .notice-dot{background:#dc4a40}
-.notice[data-type="info"]{border-color:#d6e4f2;background:#f7fbff;color:#315574}
-.card{margin:0 0 14px;padding:17px;border:1px solid rgba(214,224,235,.85);border-radius:19px;background:var(--surface);box-shadow:var(--shadow)}
-.card-heading{display:flex;align-items:center;gap:11px;margin:0 0 14px}
-.step{width:30px;height:30px;flex:0 0 30px;display:grid;place-items:center;border-radius:10px;background:var(--blue-light);color:var(--blue);font-size:13px;font-weight:850}
-.heading-copy{min-width:0;flex:1}
-.heading-copy h2{margin:0;font-size:15px;line-height:1.25;font-weight:850;color:var(--navy)}
-.heading-copy p{margin:3px 0 0;color:var(--muted);font-size:11px;line-height:1.4}
-.camera-frame{position:relative;overflow:hidden;border:1px solid #203b55;border-radius:16px;background:#071522;min-height:245px}
-#reader{width:100%;min-height:245px;overflow:hidden;background:#071522}
-#reader video{width:100%!important;max-width:100%!important;object-fit:cover;border-radius:15px}
+button{touch-action:manipulation}
+
+.app{
+  width:min(100% - 24px,760px);
+  margin:0 auto
+}
+
+.topbar{
+  margin:0 -12px 15px;
+  padding:20px 18px;
+  background:var(--navy);
+  color:#fff
+}
+
+.topbar-inner{
+  width:min(100%,760px);
+  margin:auto;
+  display:flex;
+  align-items:center;
+  gap:12px
+}
+
+.brand-mark{
+  width:42px;
+  height:42px;
+  flex:0 0 42px;
+  display:grid;
+  place-items:center;
+  border:1px solid rgba(255,255,255,.25);
+  border-radius:9px
+}
+
+.brand-mark svg{
+  width:25px;
+  height:25px
+}
+
+.brand-copy{
+  min-width:0;
+  flex:1
+}
+
+.brand-copy h1{
+  margin:0;
+  font-size:20px;
+  line-height:1.2;
+  font-weight:800
+}
+
+.brand-copy p{
+  margin:4px 0 0;
+  color:#d8e8f5;
+  font-size:12px
+}
+
+.live-chip{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:6px 8px;
+  border:1px solid rgba(255,255,255,.25);
+  border-radius:6px;
+  color:#edf7ff;
+  font-size:10px;
+  font-weight:750;
+  white-space:nowrap
+}
+
+.live-dot{
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  background:#67d99a
+}
+
+.notice{
+  display:flex;
+  align-items:flex-start;
+  gap:9px;
+  margin:0 0 12px;
+  padding:11px 13px;
+  border:1px solid #d6e4f2;
+  border-radius:9px;
+  background:#f7fbff;
+  color:#315574;
+  font-size:13px;
+  line-height:1.45;
+  font-weight:600
+}
+
+.notice-dot{
+  width:8px;
+  height:8px;
+  flex:0 0 8px;
+  margin-top:4px;
+  border-radius:50%;
+  background:#3688ca
+}
+
+.notice[data-type="success"]{
+  border-color:#c7ead3;
+  background:var(--green-light);
+  color:#17653c
+}
+
+.notice[data-type="success"] .notice-dot{
+  background:var(--green)
+}
+
+.notice[data-type="error"]{
+  border-color:#f4c9c6;
+  background:var(--red-light);
+  color:var(--red)
+}
+
+.notice[data-type="error"] .notice-dot{
+  background:#dc4a40
+}
+
+.card{
+  margin:0 0 12px;
+  padding:16px;
+  border:1px solid var(--line);
+  border-radius:12px;
+  background:var(--surface)
+}
+
+.card-heading{
+  margin:0 0 13px
+}
+
+.card-heading h2{
+  margin:0;
+  font-size:15px;
+  font-weight:750;
+  color:var(--navy)
+}
+
+.card-heading p{
+  margin:4px 0 0;
+  color:var(--muted);
+  font-size:11px
+}
+
+.camera-frame{
+  overflow:hidden;
+  border:1px solid #263c50;
+  border-radius:9px;
+  background:#071522;
+  min-height:220px
+}
+
+#reader{
+  width:100%;
+  min-height:220px;
+  overflow:hidden;
+  background:#071522
+}
+
+#reader video{
+  width:100%!important;
+  max-width:100%!important;
+  object-fit:cover;
+  border-radius:8px
+}
+
 #reader canvas{max-width:100%}
-#reader__scan_region{min-height:220px}
+#reader__scan_region{min-height:210px}
 #reader__dashboard{display:none!important}
 #reader img{display:none!important}
-.camera-hint{display:flex;align-items:center;justify-content:center;gap:7px;margin:11px 0 0;color:#718096;font-size:11px;text-align:center}
-.camera-hint svg{width:14px;height:14px;flex:0 0 14px}
-.action-row{display:grid;grid-template-columns:1.35fr 1fr;gap:9px;margin-top:13px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:47px;padding:12px 14px;border:0;border-radius:12px;font-size:13px;font-weight:850;letter-spacing:.015em;cursor:pointer;transition:transform .12s ease,filter .12s ease,box-shadow .12s ease}
-.btn:active:not(:disabled){transform:scale(.985)}
-.btn:disabled{opacity:.48;cursor:not-allowed}
-.btn svg{width:17px;height:17px;flex:0 0 17px}
-.btn-primary{color:#fff;background:linear-gradient(135deg,#1b75b8,#145b94);box-shadow:0 6px 14px rgba(23,105,170,.18)}
-.btn-flash{color:#513600;background:#fff2d2;border:1px solid #f3dfad}
-.btn-soft{color:#29445e;background:#edf2f7;border:1px solid #e0e8f0}
-.btn-save{color:#fff;background:linear-gradient(135deg,#1d9858,#137442);box-shadow:0 7px 16px rgba(22,131,74,.17)}
-.qr-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+
+.camera-hint{
+  margin:9px 0 0;
+  color:var(--muted);
+  font-size:11px;
+  line-height:1.4;
+  text-align:center
+}
+
+.action-row{
+  display:grid;
+  grid-template-columns:1.35fr 1fr;
+  gap:9px;
+  margin-top:12px
+}
+
+.btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:7px;
+  min-height:44px;
+  padding:10px 12px;
+  border:1px solid transparent;
+  border-radius:8px;
+  font-size:12px;
+  font-weight:750;
+  cursor:pointer
+}
+
+.btn:active:not(:disabled){
+  opacity:.85
+}
+
+.btn:disabled{
+  opacity:.45;
+  cursor:not-allowed
+}
+
+.btn svg{
+  width:16px;
+  height:16px;
+  flex:0 0 16px
+}
+
+.btn-primary{
+  color:#fff;
+  background:#1769aa
+}
+
+.btn-flash{
+  color:#513600;
+  background:#fff2d2;
+  border-color:#f0dfb6
+}
+
+.btn-soft{
+  color:#29445e;
+  background:#edf2f7;
+  border-color:#dce4ec
+}
+
+.btn-save{
+  color:#fff;
+  background:#16834a
+}
+
+.qr-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px
+}
+
 .field{min-width:0}
 .field.full{grid-column:1/-1}
-.field label{display:flex;align-items:center;gap:5px;margin:0 0 6px;color:#596b7e;font-size:11px;font-weight:800;letter-spacing:.025em}
-.field input,.field textarea{display:block;width:100%;min-width:0;border:1px solid var(--line);border-radius:11px;padding:11px 12px;background:#fff;color:var(--ink);font-size:14px;line-height:1.35;outline:none;transition:border-color .15s ease,box-shadow .15s ease}
-.field input{min-height:44px}
-.field input:focus,.field textarea:focus{border-color:#65a6d8;box-shadow:0 0 0 3px rgba(36,126,190,.1)}
-.field input[readonly]{background:#f6f8fb;color:#354b61;border-color:#e5ebf2;font-weight:650}
-.field input[readonly]:not(:placeholder-shown){border-left:3px solid #7bb7df;padding-left:10px}
-.field textarea{min-height:76px;resize:vertical}
-.field input::placeholder,.field textarea::placeholder{color:#a0adbb;font-weight:450}
-.field .required{color:#cf3e37;font-weight:900}
-.input-note{margin:6px 0 0;color:#8391a1;font-size:10px;line-height:1.35}
-.input-stack{display:grid;gap:12px}
-.form-actions{display:grid;grid-template-columns:.85fr 1.4fr;gap:9px;margin-top:15px;padding-top:14px;border-top:1px solid #edf1f5}
-.scan-lock{display:flex;align-items:center;gap:7px;margin-top:11px;padding:9px 11px;border-radius:10px;background:#edf7ff;color:#245c86;font-size:11px;font-weight:750}
+
+.field label{
+  display:flex;
+  align-items:center;
+  gap:5px;
+  margin:0 0 6px;
+  color:#596b7e;
+  font-size:11px;
+  font-weight:750
+}
+
+.field input,.field textarea{
+  display:block;
+  width:100%;
+  min-width:0;
+  border:1px solid var(--line);
+  border-radius:8px;
+  padding:10px 11px;
+  background:#fff;
+  color:var(--ink);
+  font-size:14px;
+  line-height:1.35;
+  outline:none
+}
+
+.field input{min-height:42px}
+
+.field input:focus,.field textarea:focus{
+  border-color:#65a6d8
+}
+
+.field input[readonly]{
+  background:#f6f8fa;
+  color:#354b61;
+  font-weight:600
+}
+
+.field input[readonly]:not(:placeholder-shown){
+  border-left:3px solid #7bb7df;
+  padding-left:9px
+}
+
+.field textarea{
+  min-height:70px;
+  resize:vertical
+}
+
+.field input::placeholder,.field textarea::placeholder{
+  color:#a0adbb
+}
+
+.field .required{
+  color:#cf3e37;
+  font-weight:900
+}
+
+.input-note{
+  margin:5px 0 0;
+  color:#8391a1;
+  font-size:10px
+}
+
+.input-stack{
+  display:grid;
+  gap:11px
+}
+
+.form-actions{
+  display:grid;
+  grid-template-columns:.85fr 1.4fr;
+  gap:9px;
+  margin-top:14px;
+  padding-top:12px;
+  border-top:1px solid #edf1f5
+}
+
+.scan-lock{
+  display:flex;
+  align-items:center;
+  gap:7px;
+  margin-top:10px;
+  padding:9px 10px;
+  border-radius:8px;
+  background:#edf7ff;
+  color:#245c86;
+  font-size:11px;
+  font-weight:650
+}
+
 .scan-lock[hidden]{display:none}
-.scan-lock svg{width:15px;height:15px;flex:0 0 15px}
-.footer{text-align:center;padding:5px 0 10px;color:#93a0af;font-size:10px;letter-spacing:.035em}
-@media(min-width:620px){.topbar{margin-top:18px;border-radius:23px;padding:22px 22px}.app{width:min(100% - 36px,760px)}.card{padding:20px}.camera-frame,#reader{min-height:285px}.qr-grid{gap:13px}.field input{min-height:46px}}
-@media(max-width:420px){.app{width:calc(100% - 18px)}.topbar{margin-left:-9px;margin-right:-9px;padding:20px 14px 19px}.brand-copy h1{font-size:19px}.live-chip{padding:6px 7px;font-size:9px}.card{padding:14px;border-radius:16px}.camera-frame,#reader{min-height:220px}.qr-grid{gap:9px}.field input,.field textarea{font-size:13px;padding:10px}.btn{font-size:12px;padding:11px 9px}.form-actions{grid-template-columns:.9fr 1.25fr}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.scan-lock svg{
+  width:15px;
+  height:15px;
+  flex:0 0 15px
+}
+
+.footer{
+  padding:7px 0 10px;
+  color:#8995a3;
+  font-size:10px;
+  text-align:center
+}
+
+@media(min-width:620px){
+  .topbar{
+    margin-top:16px;
+    border-radius:10px
+  }
+
+  .app{width:min(100% - 36px,760px)}
+  .card{padding:19px}
+  .camera-frame,#reader{min-height:270px}
+  .field input{min-height:44px}
+}
+
+@media(max-width:420px){
+  .app{width:calc(100% - 18px)}
+
+  .topbar{
+    margin-left:-9px;
+    margin-right:-9px;
+    padding:18px 14px
+  }
+
+  .brand-copy h1{font-size:18px}
+
+  .live-chip{
+    padding:5px 6px;
+    font-size:9px
+  }
+
+  .card{
+    padding:14px;
+    border-radius:10px
+  }
+
+  .camera-frame,#reader{min-height:210px}
+
+  .qr-grid{gap:8px}
+
+  .field input,.field textarea{
+    font-size:13px;
+    padding:10px
+  }
+
+  .btn{
+    font-size:11px;
+    padding:10px 8px
+  }
+
+  .form-actions{grid-template-columns:.9fr 1.25fr}
+}
+
+@media(prefers-reduced-motion:reduce){
+  *{transition:none!important}
+}
 </style>
 </head>
 
@@ -98,7 +468,7 @@ button,input,textarea{font:inherit}
     </div>
 
     <div class="brand-copy">
-      <h1>DỮ LIỆU THANH V</h1>
+      <h1>Dữ Liệu Thanh V</h1>
       <p>Quét mã lệnh · Ghi nhận nhập kho</p>
     </div>
 
@@ -120,11 +490,8 @@ button,input,textarea{font:inherit}
   <section class="card">
 
     <div class="card-heading">
-      <span class="step">01</span>
-      <div class="heading-copy">
-        <h2>Quét mã QR đơn hàng</h2>
-        <p>Đưa mã QR vào giữa khung camera</p>
-      </div>
+      <h2>Quét mã QR đơn hàng</h2>
+      <p>Đưa mã QR vào giữa khung camera</p>
     </div>
 
     <div class="camera-frame">
@@ -132,10 +499,6 @@ button,input,textarea{font:inherit}
     </div>
 
     <div class="camera-hint">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
-        <path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/>
-        <path d="M8 12h8M12 8v8"/>
-      </svg>
       Giữ mã QR rõ nét, đủ sáng và nằm trọn trong khung
     </div>
 
@@ -170,11 +533,8 @@ button,input,textarea{font:inherit}
   <section class="card">
 
     <div class="card-heading">
-      <span class="step">02</span>
-      <div class="heading-copy">
-        <h2>Thông tin đơn hàng</h2>
-        <p>Tự động lấy từ QR · Không thể chỉnh sửa</p>
-      </div>
+      <h2>Thông tin đơn hàng</h2>
+      <p>Tự động lấy từ QR · Không thể chỉnh sửa</p>
     </div>
 
     <div class="qr-grid">
@@ -205,17 +565,13 @@ button,input,textarea{font:inherit}
       </div>
 
     </div>
-
   </section>
 
   <section class="card">
 
     <div class="card-heading">
-      <span class="step">03</span>
-      <div class="heading-copy">
-        <h2>Xác nhận nhập kho</h2>
-        <p>Nhập số lượng thực tế và thông tin vị trí</p>
-      </div>
+      <h2>Xác nhận nhập kho</h2>
+      <p>Nhập số lượng thực tế và thông tin vị trí</p>
     </div>
 
     <div class="input-stack">
@@ -260,31 +616,37 @@ button,input,textarea{font:inherit}
 </main>
 
 <script>
+'use strict';
+
 const API_URL = 'https://script.google.com/macros/s/AKfycbzgY1CXXxzXpCQUHkFbf-7F00PctJqsQ4d_xsmzFKLB0FNO0qNnr_hVZ5kZM6tKgME_/exec';
 const API_TOKEN = 'QR_KIEM_TON_2026';
 const REQUEST_TIMEOUT_MS = 30000;
 
 const SCAN_CONFIG = {
-  fps: 15,
+  fps: 20,
+  disableFlip: true,
+  aspectRatio: 4 / 3,
+
   qrbox: function(viewfinderWidth, viewfinderHeight) {
     const edge = Math.min(viewfinderWidth, viewfinderHeight);
-    const size = Math.max(120, Math.min(260, Math.floor(edge * 0.88)));
+    const size = Math.min(250, Math.max(140, Math.floor(edge * 0.82)));
 
     return {
       width: Math.min(size, viewfinderWidth),
       height: Math.min(size, viewfinderHeight)
     };
-  },
-  aspectRatio: 4 / 3
+  }
 };
 
 let scanner = null;
 let scannerRunning = false;
 let scannerStarting = false;
 let scannerStopPromise = null;
+
 let scanLocked = false;
 let flashOn = false;
 let saving = false;
+
 let currentRequestId = '';
 let qrData = null;
 
@@ -301,13 +663,18 @@ const fields = {
 
 const statusElement = document.getElementById('status');
 const statusText = document.getElementById('statusText');
+
 const scanButton = document.getElementById('scanButton');
 const scanButtonText = document.getElementById('scanButtonText');
+
 const flashButton = document.getElementById('flashButton');
 const flashButtonText = document.getElementById('flashButtonText');
+
 const rescanButton = document.getElementById('rescanButton');
+
 const saveButton = document.getElementById('saveButton');
 const saveButtonText = document.getElementById('saveButtonText');
+
 const lockMessage = document.getElementById('lockMessage');
 
 function setStatus(message, type) {
@@ -384,9 +751,15 @@ function clearFormFields() {
   qrData = null;
   currentRequestId = '';
   scanLocked = false;
+  flashOn = false;
+
   lockMessage.hidden = true;
+
   saveButton.disabled = true;
   saveButtonText.textContent = 'GHI DỮ LIỆU';
+
+  flashButton.disabled = true;
+  flashButtonText.textContent = 'FLASH';
 }
 
 function getScanner() {
@@ -398,7 +771,9 @@ function getScanner() {
     scanner = new Html5Qrcode('reader', {
       verbose: false,
       formatsToSupport: [Html5QrcodeSupportedFormats.QR_CODE],
-      useBarCodeDetectorIfSupported: true
+      experimentalFeatures: {
+        useBarCodeDetectorIfSupported: true
+      }
     });
   }
 
@@ -432,6 +807,7 @@ async function startScanner(preserveStatus) {
 
     scannerRunning = true;
     scannerStarting = false;
+
     scanButton.disabled = true;
     scanButtonText.textContent = 'CAMERA ĐANG QUÉT';
 
@@ -443,20 +819,24 @@ async function startScanner(preserveStatus) {
   } catch (error) {
     scannerRunning = false;
     scannerStarting = false;
+
     scanButton.disabled = false;
     scanButtonText.textContent = 'BẮT ĐẦU QUÉT';
+
     flashButton.disabled = true;
     flashButtonText.textContent = 'FLASH';
 
-    const message = error && error.message ? error.message : String(error);
+    const message = error && error.message ? error.message.toLowerCase() : String(error).toLowerCase();
 
-    setStatus(
-      message.toLowerCase().includes('permission') ||
-      message.toLowerCase().includes('notallowed')
-        ? 'Trình duyệt chưa được cấp quyền camera. Hãy cho phép Camera rồi thử lại.'
-        : 'Không mở được camera. Hãy kiểm tra quyền camera và thử tải lại trang.',
-      'error'
-    );
+    if (
+      message.includes('permission') ||
+      message.includes('notallowed') ||
+      message.includes('denied')
+    ) {
+      setStatus('Trình duyệt chưa được cấp quyền camera. Hãy cho phép Camera rồi thử lại.', 'error');
+    } else {
+      setStatus('Không mở được camera. Hãy kiểm tra quyền camera và thử tải lại trang.', 'error');
+    }
   }
 }
 
@@ -467,6 +847,7 @@ function stopScanner() {
   const activeScanner = scanner;
   scannerRunning = false;
   flashOn = false;
+
   flashButton.disabled = true;
   flashButtonText.textContent = 'FLASH';
 
@@ -529,9 +910,12 @@ function onScanSuccess(decodedText) {
   currentRequestId = createRequestId();
 
   fillQrFields(data);
+
   lockMessage.hidden = false;
+
   scanButton.disabled = false;
   scanButtonText.textContent = 'QUÉT MÃ TIẾP';
+
   saveButton.disabled = false;
 
   setStatus('Quét thành công. Nhập số lượng thực tế rồi ghi dữ liệu.', 'success');
@@ -550,7 +934,7 @@ function jsonpRequest(params) {
       return;
     }
 
-    const callbackName = 'qrKiemTon_' + Date.now() + '_' + Math.floor(Math.random() * 1000000);
+    const callbackName = 'duLieuThanhV_' + Date.now() + '_' + Math.floor(Math.random() * 1000000);
     const script = document.createElement('script');
     let finished = false;
 
@@ -623,9 +1007,11 @@ async function saveData() {
   }
 
   saving = true;
+
   saveButton.disabled = true;
   rescanButton.disabled = true;
   scanButton.disabled = true;
+
   saveButtonText.textContent = 'ĐANG GHI...';
 
   setStatus('Đang gửi dữ liệu lên Google Sheets...', 'info');
@@ -665,9 +1051,11 @@ async function saveData() {
     await startScanner(true);
   } catch (error) {
     saving = false;
+
     saveButton.disabled = false;
     rescanButton.disabled = false;
     scanButton.disabled = false;
+
     scanButtonText.textContent = 'QUÉT MÃ TIẾP';
     saveButtonText.textContent = 'GHI DỮ LIỆU';
 
@@ -709,9 +1097,7 @@ saveButton.addEventListener('click', saveData);
 
 window.addEventListener('pagehide', () => {
   if (scanner && scannerRunning) {
-    try {
-      scanner.stop();
-    } catch (error) {}
+    scanner.stop().catch(() => {});
   }
 });
 </script>
